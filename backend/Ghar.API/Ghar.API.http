@@ -1,0 +1,6 @@
+@Ghar.API_HostAddress = http://localhost:5078
+
+GET {{Ghar.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

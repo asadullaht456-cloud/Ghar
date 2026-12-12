@@ -1,0 +1,16 @@
+D:\Ghar\backend\Ghar.Application\bin\Debug\net10.0\Ghar.Application.deps.json
+D:\Ghar\backend\Ghar.Application\bin\Debug\net10.0\Ghar.Application.dll
+D:\Ghar\backend\Ghar.Application\bin\Debug\net10.0\Ghar.Application.pdb
+D:\Ghar\backend\Ghar.Application\bin\Debug\net10.0\Ghar.Domain.dll
+D:\Ghar\backend\Ghar.Application\bin\Debug\net10.0\Ghar.Domain.pdb
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.csproj.AssemblyReference.cache
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.GeneratedMSBuildEditorConfig.editorconfig
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.AssemblyInfoInputs.cache
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.AssemblyInfo.cs
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.csproj.CoreCompileInputs.cache
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.sourcelink.json
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.App.1A636EA6.Up2Date
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.dll
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\refint\Ghar.Application.dll
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\Ghar.Application.pdb
+D:\Ghar\backend\Ghar.Application\obj\Debug\net10.0\ref\Ghar.Application.dll

@@ -1,0 +1,12 @@
+D:\Ghar\backend\Ghar.Domain\bin\Debug\net10.0\Ghar.Domain.deps.json
+D:\Ghar\backend\Ghar.Domain\bin\Debug\net10.0\Ghar.Domain.dll
+D:\Ghar\backend\Ghar.Domain\bin\Debug\net10.0\Ghar.Domain.pdb
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.AssemblyInfoInputs.cache
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.AssemblyInfo.cs
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.csproj.CoreCompileInputs.cache
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.sourcelink.json
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.dll
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\refint\Ghar.Domain.dll
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\Ghar.Domain.pdb
+D:\Ghar\backend\Ghar.Domain\obj\Debug\net10.0\ref\Ghar.Domain.dll

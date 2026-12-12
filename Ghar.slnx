@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/Ghar.API/Ghar.API.csproj" />
+    <Project Path="backend/Ghar.Application/Ghar.Application.csproj" />
+    <Project Path="backend/Ghar.Domain/Ghar.Domain.csproj" />
+    <Project Path="backend/Ghar.Infrastructure/Ghar.Infrastructure.csproj" />
+  </Folder>
+</Solution>

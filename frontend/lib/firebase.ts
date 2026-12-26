@@ -1,5 +1,7 @@
+
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
+  getAuth,
   getReactNativePersistence,
   initializeAuth,
 } from 'firebase/auth';
@@ -18,8 +20,25 @@ export const firebaseApp = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
-export const auth = initializeAuth(firebaseApp, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
+function getFirebaseAuth() {
+  try {
+    return initializeAuth(firebaseApp, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    });
+  } catch (error) {
+    if (
+      error &&
+      typeof error === 'object' &&
+      'code' in error &&
+      error.code === 'auth/already-initialized'
+    ) {
+      return getAuth(firebaseApp);
+    }
 
-export const API_BASE_URL = 'http://10.0.2.2:5078';
+    throw error;
+  }
+}
+
+export const auth = getFirebaseAuth();
+
+export const API_BASE_URL = 'http://10.5.104.59:5078';

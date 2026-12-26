@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ghar.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c2dc94af0b7813a61ee07f063dcfe4ee73c3f840")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b7d7efe7ecfef2ccee1c259c6316d9d117907e14")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ghar.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ghar.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

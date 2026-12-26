@@ -2,7 +2,7 @@ using Ghar.API.Authentication;
 using Ghar.Application;
 using Ghar.Infrastructure;
 using Ghar.Infrastructure.Persistence;
-using Ghar.Infrastructure.Persistence;
+
 using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);

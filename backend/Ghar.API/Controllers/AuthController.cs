@@ -1,3 +1,4 @@
+
 using System.Security.Claims;
 using Ghar.Domain.Entities;
 using Ghar.Infrastructure.Persistence;
@@ -27,10 +28,17 @@ public class AuthController : ControllerBase
         if (string.IsNullOrWhiteSpace(firebaseUid))
             return Unauthorized();
 
-        var email = User.FindFirstValue("email");
+        var email = User.FindFirstValue("email")?.Trim();
 
         if (string.IsNullOrWhiteSpace(email))
             return BadRequest("Your Firebase account must have an email address.");
+
+        var fullName = User.FindFirstValue("name");
+
+        if (string.IsNullOrWhiteSpace(fullName))
+            fullName = email.Split('@')[0];
+
+        var photoUrl = User.FindFirstValue("picture");
 
         var user = await _db.Users.FirstOrDefaultAsync(
             x => x.FirebaseUid == firebaseUid,
@@ -38,31 +46,53 @@ public class AuthController : ControllerBase
 
         if (user == null)
         {
-            var fullName = User.FindFirstValue("name");
-
-            if (string.IsNullOrWhiteSpace(fullName))
-                fullName = email.Split('@')[0];
-
             user = new User
             {
                 FirebaseUid = firebaseUid,
                 Email = email,
                 FullName = fullName,
-                ProfilePhotoUrl = User.FindFirstValue("picture")
+                ProfilePhotoUrl = photoUrl
             };
 
             _db.Users.Add(user);
-        }
-        else
-        {
-            user.Email = email;
 
-            if (string.IsNullOrWhiteSpace(user.FullName))
-                user.FullName = User.FindFirstValue("name") ?? email.Split('@')[0];
+            try
+            {
+                await _db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException)
+            {
+                // Another simultaneous request may have created this user.
+                _db.Entry(user).State = EntityState.Detached;
 
-            if (string.IsNullOrWhiteSpace(user.ProfilePhotoUrl))
-                user.ProfilePhotoUrl = User.FindFirstValue("picture");
+                user = await _db.Users.FirstOrDefaultAsync(
+                    x => x.FirebaseUid == firebaseUid,
+                    cancellationToken);
+
+                if (user == null)
+                {
+                    var emailAlreadyUsed = await _db.Users.AnyAsync(
+                        x => x.Email.ToLower() == email.ToLower(),
+                        cancellationToken);
+
+                    if (emailAlreadyUsed)
+                    {
+                        return Conflict(
+                            "This email address is already linked to another account.");
+                    }
+
+                    throw;
+                }
+            }
         }
+
+        user.Email = email;
+
+        if (string.IsNullOrWhiteSpace(user.FullName))
+            user.FullName = fullName;
+
+        if (string.IsNullOrWhiteSpace(user.ProfilePhotoUrl))
+            user.ProfilePhotoUrl = photoUrl;
 
         await _db.SaveChangesAsync(cancellationToken);
 

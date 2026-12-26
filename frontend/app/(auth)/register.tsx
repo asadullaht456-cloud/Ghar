@@ -1,4 +1,5 @@
-﻿import { useState } from 'react';
+﻿
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -22,6 +23,7 @@ import { useAppTheme } from '../../constants/theme';
 
 export default function RegisterScreen() {
   const theme = useAppTheme();
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,7 +38,10 @@ export default function RegisterScreen() {
     }
 
     if (password.length < 6) {
-      Alert.alert('Password too short', 'Use at least 6 characters.');
+      Alert.alert(
+        'Password too short',
+        'Use at least 6 characters.'
+      );
       return;
     }
 
@@ -55,9 +60,15 @@ export default function RegisterScreen() {
 
       await credential.user.getIdToken(true);
 
-      router.replace('/');
-    } catch (error: any) {
-      Alert.alert('Registration failed', error.message);
+      // New users must create or join a house before accessing the dashboard.
+      router.replace('/(auth)/house-setup');
+    } catch (error: unknown) {
+      Alert.alert(
+        'Registration failed',
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong. Please try again.'
+      );
     } finally {
       setBusy(false);
     }
@@ -68,7 +79,9 @@ export default function RegisterScreen() {
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+      <StatusBar
+        style={theme.mode === 'dark' ? 'light' : 'dark'}
+      />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -82,14 +95,19 @@ export default function RegisterScreen() {
             <View style={styles.logoMark}>
               <Text style={styles.logoLetter}>G</Text>
             </View>
+
             <Text style={styles.logo}>GHAR</Text>
+
             <Text style={styles.tagline}>
               MANAGE  •  SHARE  •  SETTLE  •  TOGETHER
             </Text>
           </View>
 
           <View style={styles.headingContainer}>
-            <Text style={styles.heading}>Create your account.</Text>
+            <Text style={styles.heading}>
+              Create your account.
+            </Text>
+
             <Text style={styles.subtitle}>
               A better way to manage things together starts here.
             </Text>
@@ -97,6 +115,7 @@ export default function RegisterScreen() {
 
           <View style={styles.form}>
             <Text style={styles.label}>FULL NAME</Text>
+
             <TextInput
               style={styles.input}
               placeholder="Enter your full name"
@@ -107,6 +126,7 @@ export default function RegisterScreen() {
             />
 
             <Text style={styles.label}>EMAIL ADDRESS</Text>
+
             <TextInput
               style={styles.input}
               placeholder="Enter your email"
@@ -119,6 +139,7 @@ export default function RegisterScreen() {
             />
 
             <Text style={styles.label}>PASSWORD</Text>
+
             <TextInput
               style={styles.input}
               placeholder="At least 6 characters"
@@ -130,7 +151,10 @@ export default function RegisterScreen() {
             />
 
             <TouchableOpacity
-              style={[styles.button, busy && styles.buttonDisabled]}
+              style={[
+                styles.button,
+                busy && styles.buttonDisabled,
+              ]}
               onPress={handleRegister}
               disabled={busy}
               activeOpacity={0.85}
@@ -138,7 +162,9 @@ export default function RegisterScreen() {
               {busy ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.buttonText}>Create Account</Text>
+                <Text style={styles.buttonText}>
+                  Create Account
+                </Text>
               )}
             </TouchableOpacity>
           </View>
@@ -147,6 +173,7 @@ export default function RegisterScreen() {
             <Text style={styles.footerText}>
               Already have an account?{' '}
             </Text>
+
             <Link href="/(auth)/login" style={styles.link}>
               Sign In
             </Link>

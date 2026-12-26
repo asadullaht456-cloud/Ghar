@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("f9a9bd1b-a18b-475d-9e66-5f48041ed252")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ghar.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+de0b8af50e69d07d2e9ef9615556d3d15dfe231c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c2dc94af0b7813a61ee07f063dcfe4ee73c3f840")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ghar.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ghar.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

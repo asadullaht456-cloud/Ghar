@@ -24,14 +24,23 @@ public class FirebaseAuthenticationHandler
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         var authorization = Request.Headers.Authorization.ToString();
+        string? idToken = null;
 
-        if (string.IsNullOrWhiteSpace(authorization) ||
-            !authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrWhiteSpace(authorization) &&
+            authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            idToken = authorization["Bearer ".Length..].Trim();
+        }
+        else if (Request.Path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase) &&
+                 Request.Query.TryGetValue("access_token", out var accessToken))
+        {
+            idToken = accessToken.ToString().Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(idToken))
         {
             return AuthenticateResult.NoResult();
         }
-
-        var idToken = authorization["Bearer ".Length..].Trim();
 
         try
         {

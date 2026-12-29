@@ -1,28 +1,30 @@
-﻿import { useColorScheme } from 'react-native';
+import { useThemePreference } from '../contexts/ThemePreferenceContext';
 
 export type ThemeMode = 'light' | 'dark';
 
 const colors = {
   light: {
-    primary: '#4B3025',
-    primaryDark: '#352017',
-    secondary: '#795548',
-    accent: '#B77945',
-    background: '#FAF7F2',
+    primary: '#3B241A',
+    primaryDark: '#2B1B14',
+    onPrimary: '#FFFFFF',
+    secondary: '#6F4E37',
+    accent: '#C68B59',
+    background: '#F5EFE6',
     surface: '#FFFFFF',
-    surfaceSecondary: '#F0E8DE',
-    text: '#302019',
-    textSecondary: '#806F63',
-    textMuted: '#A99A8E',
-    border: '#E5D8CA',
+    surfaceSecondary: '#EDE3D6',
+    text: '#2B1B14',
+    textSecondary: '#736054',
+    textMuted: '#9E8E82',
+    border: '#E2D4C3',
     error: '#B7473E',
     success: '#6B7055',
     white: '#FFFFFF',
     black: '#000000',
   },
   dark: {
-    primary: '#C49A75',
+    primary: '#C68B59',
     primaryDark: '#A77C59',
+    onPrimary: '#1C1512',
     secondary: '#B99A80',
     accent: '#D6A36B',
     background: '#1C1512',
@@ -50,8 +52,8 @@ export const themes: Record<ThemeMode, AppTheme> = {
 };
 
 export function useAppTheme(): AppTheme {
-  const scheme = useColorScheme();
-  return scheme === 'dark' ? themes.dark : themes.light;
+  const { resolvedMode } = useThemePreference();
+  return themes[resolvedMode];
 }
 
 export default themes;

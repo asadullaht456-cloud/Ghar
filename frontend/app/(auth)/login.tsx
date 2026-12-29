@@ -1,272 +1,328 @@
-﻿import { useState } from 'react';
+import { ComponentRef, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../lib/firebase';
+import { BackHeader } from '../../components/BackHeader';
+import { BrandLogo } from '../../components/BrandLogo';
+import { KeyboardScreen } from '../../components/KeyboardScreen';
+import { PasswordInput } from '../../components/PasswordInput';
 import { useAppTheme } from '../../constants/theme';
+import { getFriendlyAuthError } from '../../lib/authErrors';
+import { auth } from '../../lib/firebase';
 
 export default function LoginScreen() {
-  const theme = useAppTheme();
+  const { colors } = useAppTheme();
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [emailFocused, setEmailFocused] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  const styles = createStyles(theme);
+  const [error, setError] = useState('');
 
   async function handleLogin() {
-    if (!email.trim() || !password) {
-      Alert.alert('Missing details', 'Enter your email and password.');
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail || !normalizedEmail.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setError('Please enter your password.');
       return;
     }
 
     try {
       setBusy(true);
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      setError('');
+      await signInWithEmailAndPassword(auth, normalizedEmail, password);
       router.replace('/');
-    } catch (error: any) {
-      Alert.alert('Login failed', error.message);
+    } catch (err) {
+      setError(getFriendlyAuthError(err, 'login'));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+    <KeyboardScreen header={<BackHeader title="Sign In" />}>
+      <View style={styles.content}>
+        <View style={styles.brand}>
+          <BrandLogo variant="header" size={44} />
+        </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.decoration} />
+        <View style={styles.headingContainer}>
+          <Text style={[styles.heading, { color: colors.text }]}>
+            Welcome back.
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            Your home, your people, everything in one place.
+          </Text>
+        </View>
 
-        <View style={styles.content}>
-          <View style={styles.brand}>
-            <View style={styles.logoMark}>
-              <Text style={styles.logoLetter}>G</Text>
-            </View>
-            <Text style={styles.logo}>GHAR</Text>
-            <Text style={styles.tagline}>
-              MANAGE  •  SHARE  •  SETTLE  •  TOGETHER
-            </Text>
-          </View>
+        <View style={styles.form}>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>
+            EMAIL ADDRESS
+          </Text>
+          <TextInput
+            style={[
+              styles.input,
+              {
+                backgroundColor: colors.surface,
+                borderColor: emailFocused ? colors.accent : colors.border,
+                color: colors.text,
+              },
+            ]}
+            placeholder="Enter your email"
+            placeholderTextColor={colors.textMuted}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            blurOnSubmit={false}
+            onFocus={() => setEmailFocused(true)}
+            onBlur={() => setEmailFocused(false)}
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            value={email}
+            onChangeText={(value) => {
+              setEmail(value);
+              if (error) setError('');
+            }}
+          />
 
-          <View style={styles.headingContainer}>
-            <Text style={styles.heading}>Welcome back.</Text>
-            <Text style={styles.subtitle}>
-              Your home, your people, everything in one place.
-            </Text>
-          </View>
+          <PasswordInput
+            ref={passwordRef}
+            label="PASSWORD"
+            placeholder="Enter your password"
+            returnKeyType="go"
+            onSubmitEditing={handleLogin}
+            value={password}
+            onChangeText={(value) => {
+              setPassword(value);
+              if (error) setError('');
+            }}
+          />
 
-          <View style={styles.form}>
-            <Text style={styles.label}>EMAIL ADDRESS</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              placeholderTextColor={theme.colors.textMuted}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={email}
-              onChangeText={setEmail}
-            />
-
-            <Text style={styles.label}>PASSWORD</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your password"
-              placeholderTextColor={theme.colors.textMuted}
-              secureTextEntry
-              autoCapitalize="none"
-              value={password}
-              onChangeText={setPassword}
-            />
+          <View style={styles.optionsRow}>
+            <TouchableOpacity
+              style={styles.rememberRow}
+              onPress={() => setRememberMe((prev) => !prev)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: rememberMe }}
+            >
+              <View
+                style={[
+                  styles.checkbox,
+                  {
+                    borderColor: rememberMe ? colors.primary : colors.border,
+                    backgroundColor: rememberMe
+                      ? colors.primary
+                      : colors.surface,
+                  },
+                ]}
+              >
+                {rememberMe ? (
+                  <Ionicons
+                    name="checkmark"
+                    size={13}
+                    color={colors.onPrimary}
+                  />
+                ) : null}
+              </View>
+              <Text
+                style={[styles.rememberText, { color: colors.textSecondary }]}
+              >
+                Keep me signed in
+              </Text>
+            </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.button, busy && styles.buttonDisabled]}
-              onPress={handleLogin}
-              disabled={busy}
-              activeOpacity={0.85}
+              onPress={() => router.push('/(auth)/forgot-password')}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              {busy ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.buttonText}>Sign In</Text>
-              )}
+              <Text style={[styles.forgotLink, { color: colors.accent }]}>
+                Forgot password?
+              </Text>
             </TouchableOpacity>
           </View>
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>
-              Don't have an account?{' '}
-            </Text>
-            <Link href="/(auth)/register" style={styles.link}>
-              Create one
-            </Link>
-          </View>
+          {error ? (
+            <View
+              style={[
+                styles.errorBox,
+                { backgroundColor: colors.surfaceSecondary },
+              ]}
+            >
+              <Text style={[styles.errorText, { color: colors.error }]}>
+                {error}
+              </Text>
+            </View>
+          ) : null}
 
-          <Text style={styles.bottomNote}>
-            MADE FOR BETTER LIVING TOGETHER
-          </Text>
+          <TouchableOpacity
+            style={[
+              styles.button,
+              { backgroundColor: colors.primary },
+              busy && styles.buttonDisabled,
+            ]}
+            onPress={handleLogin}
+            disabled={busy}
+            activeOpacity={0.85}
+          >
+            {busy ? (
+              <ActivityIndicator color={colors.onPrimary} />
+            ) : (
+              <Text style={[styles.buttonText, { color: colors.onPrimary }]}>
+                Sign In
+              </Text>
+            )}
+          </TouchableOpacity>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+
+        <View style={styles.footer}>
+          <Text style={[styles.footerText, { color: colors.textSecondary }]}>
+            New here?{' '}
+          </Text>
+          <Link
+            href="/(auth)/register"
+            style={[styles.link, { color: colors.accent }]}
+          >
+            Create account
+          </Link>
+        </View>
+
+        <Text style={[styles.bottomNote, { color: colors.textMuted }]}>
+          MANAGE  •  SHARE  •  SETTLE  •  TOGETHER
+        </Text>
+      </View>
+    </KeyboardScreen>
   );
 }
 
-function createStyles(theme: ReturnType<typeof useAppTheme>) {
-  const { colors } = theme;
-
-  return StyleSheet.create({
-    screen: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    scrollContent: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      paddingHorizontal: 28,
-      paddingVertical: 45,
-      overflow: 'hidden',
-    },
-    decoration: {
-      position: 'absolute',
-      top: -120,
-      right: -100,
-      width: 280,
-      height: 280,
-      borderRadius: 140,
-      backgroundColor: colors.surfaceSecondary,
-      opacity: 0.8,
-    },
-    content: {
-      width: '100%',
-      maxWidth: 460,
-      alignSelf: 'center',
-    },
-    brand: {
-      alignItems: 'center',
-      marginBottom: 55,
-    },
-    logoMark: {
-      width: 58,
-      height: 58,
-      borderRadius: 19,
-      backgroundColor: colors.primary,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: 12,
-    },
-    logoLetter: {
-      fontSize: 34,
-      fontWeight: '900',
-      color: '#FFFFFF',
-    },
-    logo: {
-      fontSize: 32,
-      fontWeight: '900',
-      color: colors.text,
-      letterSpacing: 6,
-    },
-    tagline: {
-      color: colors.textSecondary,
-      fontSize: 9,
-      letterSpacing: 1.5,
-      marginTop: 8,
-      fontWeight: '600',
-    },
-    headingContainer: {
-      marginBottom: 30,
-    },
-    heading: {
-      fontSize: 31,
-      fontWeight: '800',
-      color: colors.text,
-      letterSpacing: -0.8,
-    },
-    subtitle: {
-      color: colors.textSecondary,
-      fontSize: 14,
-      marginTop: 9,
-      lineHeight: 21,
-    },
-    form: {
-      width: '100%',
-    },
-    label: {
-      color: colors.textSecondary,
-      fontSize: 11,
-      fontWeight: '700',
-      letterSpacing: 1.2,
-      marginBottom: 9,
-      marginTop: 8,
-    },
-    input: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 14,
-      paddingHorizontal: 17,
-      paddingVertical: 16,
-      marginBottom: 17,
-      color: colors.text,
-      fontSize: 15,
-    },
-    button: {
-      backgroundColor: colors.primary,
-      padding: 18,
-      borderRadius: 14,
-      alignItems: 'center',
-      marginTop: 12,
-      minHeight: 57,
-      justifyContent: 'center',
-    },
-    buttonDisabled: {
-      opacity: 0.65,
-    },
-    buttonText: {
-      color: '#FFFFFF',
-      fontWeight: '800',
-      fontSize: 16,
-      letterSpacing: 0.5,
-    },
-    footer: {
-      flexDirection: 'row',
-      justifyContent: 'center',
-      marginTop: 30,
-    },
-    footerText: {
-      color: colors.textSecondary,
-      fontSize: 14,
-    },
-    link: {
-      color: colors.accent,
-      fontWeight: '800',
-      fontSize: 14,
-    },
-    bottomNote: {
-      color: colors.textMuted,
-      fontSize: 9,
-      fontWeight: '700',
-      letterSpacing: 1.5,
-      textAlign: 'center',
-      marginTop: 55,
-    },
-  });
-}
+const styles = StyleSheet.create({
+  content: {
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
+  },
+  brand: {
+    alignItems: 'center',
+    marginBottom: 22,
+  },
+  headingContainer: {
+    marginBottom: 22,
+  },
+  heading: {
+    fontSize: 30,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+  subtitle: {
+    fontSize: 14,
+    marginTop: 8,
+    lineHeight: 21,
+  },
+  form: {
+    width: '100%',
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    marginBottom: 8,
+    marginTop: 4,
+  },
+  input: {
+    borderWidth: 1.25,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 14,
+    fontSize: 15,
+  },
+  optionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+    marginBottom: 18,
+  },
+  rememberRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  checkbox: {
+    width: 19,
+    height: 19,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkmark: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  rememberText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  forgotLink: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  errorBox: {
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 14,
+  },
+  errorText: {
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  button: {
+    padding: 16,
+    borderRadius: 14,
+    alignItems: 'center',
+    minHeight: 54,
+    justifyContent: 'center',
+  },
+  buttonDisabled: {
+    opacity: 0.65,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 16,
+    letterSpacing: 0.4,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 24,
+  },
+  footerText: {
+    fontSize: 14,
+  },
+  link: {
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  bottomNote: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textAlign: 'center',
+    marginTop: 32,
+  },
+});

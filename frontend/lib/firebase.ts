@@ -1,4 +1,6 @@
 
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -8,12 +10,12 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD0TrQMI5oQzaebCElzwlrU48_MH4gGlw8",
-  authDomain: "ghar-7095.firebaseapp.com",
-  projectId: "ghar-7095",
-  storageBucket: "ghar-7095.firebasestorage.app",
-  messagingSenderId: "484592217151",
-  appId: "1:484592217151:web:e5ece2cc54edad7cf5dc8a",
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
 export const firebaseApp = getApps().length
@@ -21,6 +23,10 @@ export const firebaseApp = getApps().length
   : initializeApp(firebaseConfig);
 
 function getFirebaseAuth() {
+  if (Platform.OS === 'web') {
+    return getAuth(firebaseApp);
+  }
+
   try {
     return initializeAuth(firebaseApp, {
       persistence: getReactNativePersistence(AsyncStorage),
@@ -41,4 +47,22 @@ function getFirebaseAuth() {
 
 export const auth = getFirebaseAuth();
 
-export const API_BASE_URL = 'http://10.5.104.59:5078';
+function resolveApiBaseUrl(): string {
+  const explicitUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (explicitUrl) {
+    return explicitUrl.replace(/\/+$/, '');
+  }
+
+  const port = process.env.EXPO_PUBLIC_API_PORT?.trim() || '5078';
+
+  if (Platform.OS === 'web') {
+    return `http://localhost:${port}`;
+  }
+
+  const hostUri = Constants.expoConfig?.hostUri;
+  const devHost = hostUri?.split(':')[0];
+
+  return `http://${devHost || 'localhost'}:${port}`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();

@@ -1,4 +1,4 @@
-
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Ghar.Domain.Entities;
 using Ghar.Infrastructure.Persistence;
@@ -107,4 +107,64 @@ public class AuthController : ControllerBase
             user.IsActive
         });
     }
+
+    [HttpPut("profile")]
+    public async Task<IActionResult> UpdateProfile(
+        [FromBody] UpdateProfileRequest request,
+        CancellationToken cancellationToken)
+    {
+        var firebaseUid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(firebaseUid))
+            return Unauthorized();
+
+        var user = await _db.Users.FirstOrDefaultAsync(
+            x => x.FirebaseUid == firebaseUid && x.IsActive,
+            cancellationToken);
+
+        if (user == null)
+            return Unauthorized("User profile not found. Sync your account first.");
+
+        var fullName = request.FullName.Trim();
+        if (string.IsNullOrWhiteSpace(fullName))
+            return BadRequest("Full name is required.");
+
+        user.FullName = fullName;
+        if (request.ClearProfilePhoto)
+        {
+            user.ProfilePhotoUrl = null;
+        }
+        else if (request.ProfilePhotoUrl != null)
+        {
+            var trimmedPhoto = request.ProfilePhotoUrl.Trim();
+            user.ProfilePhotoUrl = string.IsNullOrWhiteSpace(trimmedPhoto)
+                ? null
+                : trimmedPhoto;
+        }
+
+        user.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(cancellationToken);
+
+        return Ok(new
+        {
+            user.Id,
+            user.FirebaseUid,
+            user.Email,
+            user.FullName,
+            user.ProfilePhotoUrl,
+            user.CreatedAt,
+            user.IsActive
+        });
+    }
+}
+
+public class UpdateProfileRequest
+{
+    [Required]
+    [StringLength(150, MinimumLength = 1)]
+    public string FullName { get; set; } = string.Empty;
+
+    [StringLength(2048)]
+    public string? ProfilePhotoUrl { get; set; }
+
+    public bool ClearProfilePhoto { get; set; }
 }

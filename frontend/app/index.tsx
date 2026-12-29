@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,44 +6,81 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect } from 'expo-router';
 
+import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../contexts/AuthContext';
+import { useGroups } from '../contexts/GroupContext';
 import { useAppTheme } from '../constants/theme';
-import { getMyGroups, syncUserWithBackend } from '../lib/api';
+import { joinGroup, syncUserWithBackend } from '../lib/api';
+import {
+  clearPendingInviteCode,
+  getPendingInviteCode,
+} from '../lib/invites';
+import { ONBOARDING_COMPLETED_KEY } from './(auth)/onboarding';
 
-type Destination = 'house-setup' | 'dashboard';
+type Destination = 'onboarding' | 'welcome' | 'house-setup' | 'dashboard';
 
 export default function Index() {
   const { user, loading } = useAuth();
+  const { refreshGroups } = useGroups();
   const theme = useAppTheme();
 
   const [destination, setDestination] = useState<Destination | null>(null);
-  const [checking, setChecking] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function checkMembership() {
-      if (!user || loading) return;
+    async function resolveStartRoute() {
+      if (loading) return;
 
       setChecking(true);
       setDestination(null);
       setError('');
 
+      if (!user) {
+        try {
+          const completed = await AsyncStorage.getItem(ONBOARDING_COMPLETED_KEY);
+          if (!cancelled) {
+            setDestination(completed === 'true' ? 'welcome' : 'onboarding');
+            setChecking(false);
+          }
+        } catch {
+          if (!cancelled) {
+            setDestination('welcome');
+            setChecking(false);
+          }
+        }
+        return;
+      }
+
       try {
-        // Make sure the local PostgreSQL user profile exists.
         await syncUserWithBackend(user);
 
-        // Check whether the user belongs to any active houses.
-        const groups = await getMyGroups(user);
+        const pendingCode = await getPendingInviteCode();
+        if (pendingCode) {
+          try {
+            const joined = await joinGroup(user, pendingCode);
+            await clearPendingInviteCode();
+            await refreshGroups();
+            if (!cancelled) {
+              setDestination('dashboard');
+            }
+            void joined;
+            return;
+          } catch {
+            // Fall through to normal group check or house-setup if code failed.
+          }
+        }
 
+        const list = await refreshGroups();
         if (!cancelled) {
-          setDestination(
-            groups.length > 0 ? 'dashboard' : 'house-setup'
-          );
+          setDestination(list.length > 0 ? 'dashboard' : 'house-setup');
         }
       } catch (err) {
         if (!cancelled) {
@@ -61,50 +97,45 @@ export default function Index() {
       }
     }
 
-    void checkMembership();
+    void resolveStartRoute();
 
     return () => {
       cancelled = true;
     };
-  }, [user, loading, retry]);
+  }, [user, loading, refreshGroups, retry]);
 
-  if (loading) {
-    return (
-      <LoadingScreen />
-    );
+  if (destination === 'onboarding') {
+    return <Redirect href="/(auth)/onboarding" />;
   }
-
-  if (!user) {
-    return <Redirect href="/(auth)/login" />;
+  if (destination === 'welcome') {
+    return <Redirect href="/(auth)/welcome" />;
   }
-
   if (destination === 'house-setup') {
     return <Redirect href="/(auth)/house-setup" />;
   }
-
   if (destination === 'dashboard') {
     return <Redirect href="/(tabs)" />;
   }
 
   return (
-    <View
+    <SafeAreaView
       style={[
         styles.container,
         { backgroundColor: theme.colors.background },
       ]}
+      edges={['top', 'bottom']}
     >
-      {checking ? (
-        <>
-          <ActivityIndicator
-            size="large"
-            color={theme.colors.primary}
-          />
+      <BrandLogo variant="hero" size={140} style={styles.splashLogo} />
+
+      {loading || checking ? (
+        <View style={styles.statusBlock}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text style={[styles.message, { color: theme.colors.textSecondary }]}>
-            Checking your houses...
+            {user ? 'Loading your houses...' : 'Starting GHAR...'}
           </Text>
-        </>
+        </View>
       ) : (
-        <>
+        <View style={styles.statusBlock}>
           <Text style={[styles.error, { color: theme.colors.error }]}>
             {error || 'Unable to load your account.'}
           </Text>
@@ -114,28 +145,15 @@ export default function Index() {
               styles.button,
               { backgroundColor: theme.colors.primary },
             ]}
-            onPress={() => setRetry(value => value + 1)}
+            onPress={() => setRetry((value) => value + 1)}
           >
-            <Text style={styles.buttonText}>Try Again</Text>
+            <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>
+              Try Again
+            </Text>
           </TouchableOpacity>
-        </>
+        </View>
       )}
-    </View>
-  );
-}
-
-function LoadingScreen() {
-  const theme = useAppTheme();
-
-  return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: theme.colors.background },
-      ]}
-    >
-      <ActivityIndicator size="large" color={theme.colors.primary} />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -145,6 +163,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 28,
+  },
+  splashLogo: {
+    marginBottom: 24,
+  },
+  statusBlock: {
+    alignItems: 'center',
   },
   message: {
     marginTop: 16,
@@ -162,7 +186,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   buttonText: {
-    color: '#FFFFFF',
     fontWeight: '800',
   },
 });

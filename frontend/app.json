@@ -1,44 +1,59 @@
 {
-    "expo":  {
-                 "name":  "GHAR",
-                 "slug":  "ghar",
-                 "version":  "1.0.0",
-                 "orientation":  "portrait",
-                 "icon":  "./assets/images/icon.png",
-                 "scheme":  "ghar",
-                 "userInterfaceStyle":  "automatic",
-                 "ios":  {
-                             "supportsTablet":  true
-                         },
-                 "android":  {
-                                 "adaptiveIcon":  {
-                                                      "backgroundColor":  "#E6F4FE",
-                                                      "foregroundImage":  "./assets/images/android-icon-foreground.png",
-                                                      "backgroundImage":  "./assets/images/android-icon-background.png",
-                                                      "monochromeImage":  "./assets/images/android-icon-monochrome.png"
-                                                  },
-                                 "predictiveBackGestureEnabled":  false
-                             },
-                 "web":  {
-                             "bundler":  "metro",
-                             "output":  "server",
-                             "favicon":  "./assets/images/favicon.png"
-                         },
-                 "plugins":  [
-                                 "expo-router",
-                                 [
-                                     "expo-splash-screen",
-                                     {
-                                         "image":  "./assets/images/splash-icon.png",
-                                         "resizeMode":  "contain",
-                                         "backgroundColor":  "#ffffff"
-                                     }
-                                 ]
-                             ],
-                 "experiments":  {
-                                     "typedRoutes":  true
-                                 }
-             }
+  "expo": {
+    "name": "GHAR",
+    "slug": "ghar",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/app_icon_cream_square_1024.png",
+    "scheme": "ghar",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "backgroundColor": "#4B3025",
+        "foregroundImage": "./assets/images/android_adaptive_foreground_1024.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/symbol_on_light_transparent_512.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow GHAR to access your photos for profile and house pictures.",
+          "cameraPermission": "Allow GHAR to use your camera to take profile and house pictures."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow GHAR to use your camera to scan house invitation QR codes."
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/hero_login_logo_on_light_transparent_1000.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#FAF7F2",
+          "dark": {
+            "image": "./assets/images/hero_login_logo_on_dark_transparent_1000.png",
+            "backgroundColor": "#1C1512"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
 }
-
-
